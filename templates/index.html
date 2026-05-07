@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>IA Local</title>
+
+    <style>
+
+        body{
+            margin: 0;
+            font-family: Arial;
+            background-color: #1e1e1e;
+            color: white;
+            display: flex;
+        }
+
+        /* MENU LATERAL */
+        .sidebar{
+            width: 320px;
+            background-color: #111;
+            height: 100vh;
+            padding: 20px;
+            padding-bottom: 100px;
+            overflow-y: auto;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* ÁREA DO CHAT */
+        .chat{
+            flex: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        /* ÁREA DAS MENSAGENS */
+            .chat-mensagens{
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+        }
+
+        /* FORMULÁRIO FIXO EMBAIXO */
+            .chat-form{
+            padding: 20px 40px;
+            background-color: #1e1e1e;
+            border-top: 1px solid #333;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* MENSAGENS */
+        .mensagem{
+            background-color: #2b2b2b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        /* INPUT */
+        input{
+            flex: 1;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            font-size: 16px;
+            outline: none;
+            background-color: #2b2b2b;
+            color: white;
+        }
+
+        /* BOTÕES */
+        button{
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background-color: green;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover{
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        /* BOTÃO NOVA CONVERSA */
+        .nova{
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        /* BUSCA */
+        .busca{
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+            background-color: #2b2b2b;
+            color: white;
+        }
+
+        /* BOTÃO SAIR */
+        .logout{
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+        }
+
+        /* LINKS */
+        a{
+            text-decoration: none;
+            color: white;
+        }
+
+        /* CONVERSA ATIVA */
+        .ativa{
+            border: 2px solid green;
+        }
+
+        /* NOME DA CONVERSA */
+        .titulo-conversa{
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        /* INPUT RENOMEAR */
+        .renomear{
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #1e1e1e;
+            color: white;
+            border: 1px solid #444;
+        }
+
+        /* BOTÃO SALVAR */
+        .salvar{
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+        }
+
+        ::placeholder{
+            color: #aaa;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+    <!-- MENU LATERAL -->
+    <div class="sidebar">
+
+        <h2>🧠 Conversas</h2>
+
+        <!-- NOVA CONVERSA -->
+        <a href="/nova">
+
+            <button class="nova">
+                + Nova conversa
+            </button>
+
+        </a>
+
+        <!-- BARRA DE BUSCA -->
+        <input
+            type="text"
+            autocomplete="off"
+            id="busca"
+            class="busca"
+            placeholder="Buscar conversa..."
+            onkeyup="buscarConversa()"
+        >
+        <!-- BOTÃO SAIR -->
+        <div class="logout">
+
+            <a href="/logout">
+
+                <button
+                style="
+                    width:100%;
+                    background:#444;
+                "
+                >
+                    Sair
+                </button>
+
+    </a>
+
+</div>
+
+        <!-- LISTA DAS CONVERSAS -->
+<div id="listaConversas">
+
+    {% for conversa in conversas %}
+
+    <div class="conversa-item">
+
+        <!-- CARD DA CONVERSA -->
+        <div
+            class="mensagem {% if conversa[0] == conversa_id %}ativa{% endif %}"
+        >
+
+            <!-- LINK PARA ABRIR -->
+            <a href="/conversa/{{ conversa[0] }}">
+
+                <div class="titulo-conversa">
+                    {{ conversa[1] }}
+                </div>
+
+            </a>
+
+            <!-- BOTÃO EDITAR -->
+            <button
+                onclick="editarConversa({{ conversa[0] }})"
+                style="
+                    margin-top:10px;
+                    width:100%;
+                    background:#444;
+                "
+            >
+                 Editar Nome
+            </button>
+
+
+            <!-- BOTÃO DELETAR -->
+            <button
+                onclick="window.location.href='/deletar/{{ conversa[0] }}'"
+                style="
+                    margin-top:10px;
+                    width:100%;
+                    background:#a30000;
+                "
+            >
+                Excluir Conversa
+            </button>
+
+            <!-- FORM RENOMEAR -->
+            <form
+                id="form-{{ conversa[0] }}"
+                action="/renomear/{{ conversa[0] }}"
+                method="POST"
+                style="display:none; margin-top:10px;"
+            >
+
+                <input
+                    type="text"
+                    name="titulo"
+                    placeholder="Novo nome"
+                    required
+                    style="
+                        width:100%;
+                        box-sizing:border-box;
+                        background:#1e1e1e;
+                        color:white;
+                        border:1px solid #555;
+                    "
+                >
+
+                <button
+                    type="submit"
+                    style="
+                        width:100%;
+                        margin-top:10px;
+                    "
+                >
+                    Salvar
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+    </div>
+
+    <!-- CHAT -->
+<div class="chat">
+
+    <!-- MENSAGENS -->
+    <div class="chat-mensagens">
+
+        <h1>🧙🏻‍♂️ IA Local</h1>
+
+        <p>Olá, {{ usuario }}</p>
+
+        <!-- HISTÓRICO -->
+        {% for item in historico %}
+
+        <div class="mensagem">
+
+            <b>Você:</b>
+
+            <p>{{ item[0] }}</p>
+
+            <b>IA:</b>
+
+            <p>{{ item[1] }}</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- INPUT EMBAIXO -->
+    <div class="chat-form">
+
+        <form
+            method="POST"
+            action="/conversa/{{ conversa_id }}"
+            style="
+                width:100%;
+                display:flex;
+                gap:10px;
+            "
+        >
+
+
+            <input
+                type="text"
+                name="pergunta"
+                placeholder="Digite sua pergunta..."
+                required
+            >
+
+            <button type="submit">
+                Enviar
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+    <!-- SCRIPT BUSCA -->
+    <script>
+
+        function buscarConversa() {
+
+            let input =
+                document.getElementById("busca")
+                .value
+                .toLowerCase()
+
+            let conversas =
+                document.getElementsByClassName("conversa-item")
+
+            for(let i = 0; i < conversas.length; i++) {
+
+                let texto =
+                    conversas[i]
+                    .innerText
+                    .toLowerCase()
+
+                if(texto.includes(input)) {
+
+                    conversas[i].style.display = "block"
+
+                }
+
+                else {
+
+                    conversas[i].style.display = "none"
+
+                }
+
+            }
+
+        }
+
+    </script>
+
+        <script>
+
+    function editarConversa(id) {
+
+        let form =
+            document.getElementById(
+                "form-" + id
+            )
+
+        if(form.style.display == "none") {
+
+            form.style.display = "block"
+
+        }
+
+        else {
+
+            form.style.display = "none"
+
+        }
+
+    }
+
+</script>
+
+<script>
+
+    let chatMensagens =
+        document.querySelector(".chat-mensagens")
+
+    chatMensagens.scrollTop =
+        chatMensagens.scrollHeight
+
+</script>
+
+</body>
+
+</html>
